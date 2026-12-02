@@ -30,6 +30,7 @@ import {
   RotateCcw,
   ExternalLink,
   Download,
+  Maximize,
 } from "lucide-react";
 import {
   anthology,
@@ -51,12 +52,12 @@ import "./art-direction.css";
 import "./october-update.css";
 import "./miyu-extension.css";
 import "./banner-update.css";
+import "./december-update.css";
 
 type AppContext = {
   lang: Lang;
   t: (value: Bilingual) => string;
   screenings: Screening[];
-  trailer: () => void;
 };
 const Context = createContext<AppContext>(null!);
 const useApp = () => useContext(Context);
@@ -143,7 +144,6 @@ function App() {
       return "fr";
     }
   });
-  const [showTrailer, setShowTrailer] = useState(false);
   const changeLanguage = (next: Lang) => {
     setLang(next);
     try {
@@ -163,7 +163,6 @@ function App() {
         lang,
         t,
         screenings: confirmedScreenings,
-        trailer: () => setShowTrailer(true),
       }}
     >
       <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -186,7 +185,6 @@ function App() {
           </Routes>
         </main>
         <Footer />
-        {showTrailer && <TrailerModal close={() => setShowTrailer(false)} />}
       </BrowserRouter>
     </Context.Provider>
   );
@@ -327,66 +325,100 @@ function Header({ changeLanguage }: { changeLanguage: (lang: Lang) => void }) {
   );
 }
 function Home() {
-  const { t, lang, trailer } = useApp();
+  const { t, lang } = useApp();
+  const trailer = useRef<HTMLVideoElement>(null);
+  const trailerTitle = t(bi("Bande-annonce du programme", "Programme trailer"));
+  const fullscreenLabel = t(bi("Voir la bande-annonce en plein écran", "Watch the trailer fullscreen"));
+  const openFullscreen = async () => {
+    const video = trailer.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!video) return;
+    if (document.fullscreenEnabled && video.requestFullscreen) {
+      try {
+        await video.requestFullscreen();
+        return;
+      } catch {
+        // Some browsers expose fullscreen only through the native video player.
+      }
+    }
+    video.webkitEnterFullscreen?.();
+  };
   return (
     <>
-      <section className="hero campaign-hero section-pad">
-        <figure className="hero-art">
-          <img
-            src={assetUrl("/images/campaign-still.jpg")}
-            width="2048"
-            height="1152"
-            fetchPriority="high"
-            alt={t(
-              bi(
-                "La Fée des Roberts : un personnage violet derrière une vitre magenta.",
-                "The Boob Fairy: a violet character looking through a magenta window.",
-              ),
-            )}
-          />
-          <figcaption>{t(bi("La Fée des Roberts", "The Boob Fairy"))} · Leahn Vivier-Chapas · Folivari</figcaption>
-        </figure>
-        <div className="campaign-heading">
-          <h1 className={`campaign-title campaign-title-${lang}`}>
-            {lang === "fr" ? (
-              <>
-                <span>SOMMES-NOUS</span>
-                <span>SEULES DANS</span>
-                <span>L’UNIVERS&nbsp;?</span>
-              </>
-            ) : (
-              <>
-                <span className="musicals-title">Musicals!</span>
-              </>
-            )}
-          </h1>
-          <div className="campaign-intro">
-            <p className="release-date">
-              <span>{t(bi("Prochainement au cinéma", "Coming to cinemas"))}</span>
-              <strong>21</strong>
-              <span>{t(bi("décembre", "December"))}</span>
-            </p>
-            <p className="anthology-line">
-              {t(
+      <div className="campaign-feature">
+        <section className="hero campaign-hero section-pad">
+          <figure className="hero-art">
+            <img
+              src={assetUrl("/images/campaign-still.jpg")}
+              width="2048"
+              height="1152"
+              fetchPriority="high"
+              alt={t(
                 bi(
-                  "Six courts métrages d’animation\net de comédie musicale. Une heure de cinéma.",
-                  "Six animated musical shorts.\nOne hour of cinema.",
+                  "La Fée des Roberts : un personnage violet derrière une vitre magenta.",
+                  "The Boob Fairy: a violet character looking through a magenta window.",
                 ),
               )}
-            </p>
-            <div className="hero-actions">
-              <Link className="pill-button primary" to="/seances">
-                {t(bi("Trouver une séance", "Find a screening"))}
-                <ArrowUpRight size={20} />
-              </Link>
-              <button className="trailer-sticker text-link" onClick={trailer}>
-                <Play size={16} />
-                {t(bi("Bande-annonce", "Watch the trailer"))}
-              </button>
+            />
+            <figcaption>{t(bi("La Fée des Roberts", "The Boob Fairy"))} · Leahn Vivier-Chapas · Folivari</figcaption>
+          </figure>
+          <div className="campaign-heading">
+            <h1 className={`campaign-title campaign-title-${lang}`}>
+              {lang === "fr" ? (
+                <>
+                  <span>SOMMES-NOUS</span>
+                  <span>SEULES DANS</span>
+                  <span>L’UNIVERS&nbsp;?</span>
+                </>
+              ) : (
+                <>
+                  <span className="musicals-title">Musicals!</span>
+                </>
+              )}
+            </h1>
+            <div className="campaign-intro">
+              <p className="release-date">
+                <span>{t(bi("Prochainement au cinéma", "Coming to cinemas"))}</span>
+                <strong>21</strong>
+                <span>{t(bi("décembre", "December"))}</span>
+              </p>
+              <p className="anthology-line">
+                {t(
+                  bi(
+                    "Six courts métrages d’animation\net de comédie musicale. Une heure de cinéma.",
+                    "Six animated musical shorts.\nOne hour of cinema.",
+                  ),
+                )}
+              </p>
+              <div className="hero-actions">
+                <Link className="pill-button primary" to="/seances">
+                  {t(bi("Trouver une séance", "Find a screening"))}
+                  <ArrowUpRight size={20} />
+                </Link>
+                <button className="trailer-sticker text-link" type="button" onClick={openFullscreen}>
+                  <Play size={16} />
+                  {t(bi("Bande-annonce", "Watch the trailer"))}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+        <figure className="home-trailer" aria-label={trailerTitle}>
+          <video
+            key={lang}
+            ref={trailer}
+            src={programmeTrailers[lang]}
+            poster={assetUrl("/images/campaign-still.jpg")}
+            autoPlay
+            muted
+            playsInline
+            controls
+            aria-label={trailerTitle}
+          />
+          <button className="home-trailer-expand" type="button" onClick={openFullscreen} aria-label={fullscreenLabel}>
+            <Maximize size={20} aria-hidden="true" />
+          </button>
+        </figure>
+      </div>
       <section className="film-preview section-pad">
         <div className="section-heading">
           <div>
@@ -642,7 +674,7 @@ function FranceMap({
                 }
               />
               <text
-                y={city.name === "Lille" ? 20 : city.name === "Montpellier" ? 40 : -15}
+                y={city.name === "Lille" || city.name === "La Roche-sur-Yon" ? 22 : city.name === "Montpellier" ? 40 : -15}
                 textAnchor="middle"
                 className="map-city"
               >
@@ -678,7 +710,7 @@ function FranceMap({
                   top: `${city.y}%`,
                 }}
                 key={city.name}
-                className="map-hit"
+                className={city.name === "Nantes" || city.name === "La Roche-sur-Yon" ? "map-hit map-hit-nearby" : "map-hit"}
                 onClick={() => onSelect(city.name)}
                 aria-label={t(
                   bi(
@@ -834,9 +866,7 @@ function Screenings() {
                   <span className="screening-info">
                     <strong>{s.city}</strong>
                     <span>{s.venue}</span>
-                    <small>
-                      {s.time.replace(":", "h")}
-                    </small>
+                    <small>{s.address} · {lang === "fr" ? s.time.replace(":", "h") : s.time}</small>
                   </span>
                   <ArrowUpRight size={22} />
                 </button>
@@ -861,11 +891,14 @@ function Screenings() {
                 <h3>{current.venue}</h3>
                 <p>
                   <MapPin size={16} />
-                  {current.city}
+                  {current.address}
                 </p>
                 <p>
                   <CalendarDays size={16} />
-                  {dateLabel(current.date, lang)} · {current.time}
+                  <time dateTime={`${current.date}T${current.time}`}>
+                    {dateLabel(current.date, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                    {" · "}{lang === "fr" ? current.time.replace(":", "h") : current.time}
+                  </time>
                 </p>
                 <p>
                   <Accessibility size={16} />
@@ -890,8 +923,8 @@ function Screenings() {
                   >
                     {t(
                       bi(
-                        "Réserver une place",
-                        "Book a ticket",
+                        "Infos et billetterie",
+                        "Screening and ticket information",
                       ),
                     )}
                     <ExternalLink size={16} />
@@ -1263,6 +1296,18 @@ function Organise() {
               )}
             </p>
 
+            <section className="workshop-sheet">
+              <h3>{t(bi("Fiche d’ateliers", "Workshop sheet"))}</h3>
+              <a
+                className="text-link"
+                href={assetUrl(t(bi("/downloads/ateliers-fr.docx", "/downloads/workshops-en.docx")))}
+                download
+              >
+                {t(bi("Télécharger la fiche (DOCX)", "Download the sheet (DOCX)"))}
+                <Download size={18} aria-hidden="true" />
+              </a>
+            </section>
+
             <p className="organiser-contact">
               {t(bi("Une question ?", "Any questions?"))}
               <EmailLink />
@@ -1335,45 +1380,6 @@ function Footer() {
         </nav>
       </div>
     </footer>
-  );
-}
-
-function TrailerModal({ close }: { close: () => void }) {
-  const { t, lang } = useApp();
-  const ref = useRef<HTMLDialogElement>(null);
-  const previousFocus = useRef(document.activeElement as HTMLElement);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-      previousFocus.current?.focus();
-    };
-  }, []);
-  return (
-    <dialog
-      className="trailer-dialog"
-      ref={ref}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-      aria-label={t(bi("Bande-annonce du programme", "Programme trailer"))}
-    >
-      <div className="trailer-modal-content">
-        <button
-          className="modal-close icon-button"
-          onClick={close}
-          aria-label={t(bi("Fermer la bande-annonce", "Close trailer"))}
-        >
-          <X />
-        </button>
-        <FilmVideo key={lang} src={programmeTrailers[lang]} poster={assetUrl("/images/campaign-still.jpg")} title={t(bi("Bande-annonce du programme", "Programme trailer"))} autoPlay />
-      </div>
-    </dialog>
   );
 }
 

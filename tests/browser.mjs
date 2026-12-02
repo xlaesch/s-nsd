@@ -47,41 +47,23 @@ try {
     return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family);
   });
   for (const family of ["cooper-black-std", "scatterplot-vf", "Inter"]) assert.ok(loadedFonts.includes(family), `Missing actual font: ${family}`);
-  await page
-    .getByRole("button", { name: "Bande-annonce", exact: true })
-    .click();
-  await page.getByRole("dialog").waitFor();
-  const programmeVideo = page.locator("dialog video");
+  const programmeVideo = page.locator(".home-trailer video");
   await page.waitForFunction(() => {
-    const video = document.querySelector("dialog video");
+    const video = document.querySelector(".home-trailer video");
     if (video?.error) throw new Error("Programme trailer failed to load");
-    return video?.readyState >= 1;
+    return video?.muted && !video.paused && video.currentTime > 0.25;
   });
-  assert.match(await programmeVideo.locator("source").getAttribute("src"), /programme-trailer-vf\.mp4(?:\?|$)/);
-  assert.ok(await programmeVideo.evaluate((video) => video.duration > 60 && video.videoWidth > 0));
-  await page.locator("header .brand").focus();
-  assert.equal(
-    await page
-      .locator("header .brand")
-      .evaluate((element) => element === document.activeElement),
-    false,
-  );
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({ state: "detached" });
-  assert.equal(
-    await page
-      .locator(".trailer-sticker")
-      .evaluate((element) => element === document.activeElement),
-    true,
-  );
+  assert.match(await programmeVideo.getAttribute("src"), /programme-trailer-vf\.mp4(?:\?|$)/);
+  await page.getByRole("button", { name: "Voir la bande-annonce en plein écran", exact: true }).click();
+  await page.waitForFunction(() => document.fullscreenElement?.matches(".home-trailer video"));
+  await page.evaluate(() => document.exitFullscreen());
   await page.getByRole("button", { name: "EN", exact: true }).click();
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   assert.match(await page.locator("h1").innerText(), /Musicals!/i);
-  await page.getByRole("button", { name: "Watch the trailer", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("dialog video")?.readyState >= 1);
-  assert.match(await page.locator("dialog video source").getAttribute("src"), /programme-trailer-veng\.mp4(?:\?|$)/);
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await page.waitForFunction(() => {
+    const video = document.querySelector(".home-trailer video");
+    return video?.currentSrc.includes("programme-trailer-veng.mp4") && !video.paused && video.currentTime > 0.25;
+  });
   await page.goto(base + "/programme");
   assert.match(await page.locator(".page-title > p").innerText(), /Six short films, six songs, zero good reasons not to go\.[\s\S]*song stuck in your head\./);
   assert.equal(await page.locator("header .home-brand").innerText(), "Are we alone in the universe?");
@@ -131,10 +113,10 @@ try {
     assert.ok(await video.evaluate((element) => element.duration > 0 && element.videoWidth > 0));
   }
   await page.goto(base + "/seances");
-  assert.equal(await page.locator(".screening-row").count(), 0);
+  assert.equal(await page.locator(".screening-row").count(), 5);
   assert.doesNotMatch(await page.locator("main").innerText(), /fictional|fictives|démonstration|demonstration|Cinéma des étoiles/i);
-  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Bordeaux", "Lille", "Lyon", "Marseille", "Montpellier", "Nantes", "Paris", "Rennes", "Strasbourg", "Toulouse"]);
-  assert.equal(await page.locator(".map-hit").count(), 10);
+  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Bordeaux", "La Roche-sur-Yon", "Lille", "Lyon", "Marseille", "Montpellier", "Nantes", "Paris", "Rennes", "Strasbourg", "Toulouse"]);
+  assert.equal(await page.locator(".map-hit").count(), 11);
   const projectedCities = await page.locator(".france-map").evaluate((map) => {
     const outline = map.querySelector(".france-shape");
     return [...map.querySelectorAll(".map-point")].map((point) => {
@@ -170,17 +152,31 @@ try {
   }
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
+  assert.deepEqual(await page.locator(".screening-row .screening-info > span").allTextContents(), [
+    "Cinéma Le Concorde", "LeCinéY", "Majestic Bastille", "Studio Galande", "Club de l’Étoile",
+  ]);
   await page.getByLabel("Your city", { exact: true }).selectOption("Paris");
-  assert.equal(await page.locator(".screening-row").count(), 0);
-  await page
-    .getByRole("button", { name: "View screenings in Rennes", exact: true })
-    .click();
-  await page.waitForFunction(() => document.querySelector('.screening-filters select').value === "Rennes");
-  assert.equal(await page.locator(".screening-detail").count(), 0);
-  await page.locator(".empty-state").waitFor();
+  assert.equal(await page.locator(".screening-row").count(), 4);
+  await page.getByRole("button", { name: /Club de l’Étoile/ }).click();
+  assert.match(await page.locator(".screening-detail").innerText(), /14 rue Troyon, 75017 Paris[\s\S]*10 January 2027 · 20:30/);
+  assert.equal(await page.locator(".screening-detail a").getAttribute("href"), "https://www.clubdeletoile.fr/programmation/");
+  await page.getByRole("button", { name: "View screenings in La Roche-sur-Yon", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".screening-filters select").value === "La Roche-sur-Yon");
+  assert.equal(await page.locator(".screening-row").count(), 1);
+  assert.equal(await page.locator(".screening-detail time").getAttribute("datetime"), "2026-12-21T18:30");
   await page.getByLabel("From date").fill("2099-01-01");
   await page.locator(".empty-state").waitFor();
-  assert.equal(await page.locator(".map-hit").count(), 10);
+  assert.equal(await page.locator(".map-hit").count(), 11);
+  await page.goto(base + "/organiser");
+  for (const [language, filename] of [["fr", "ateliers-fr.docx"], ["en", "workshops-en.docx"]]) {
+    await page.getByRole("button", { name: language.toUpperCase(), exact: true }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator(".workshop-sheet a").click(),
+    ]);
+    assert.equal(download.suggestedFilename(), filename);
+    assert.deepEqual(readFileSync(await download.path()), readFileSync("public/downloads/" + filename));
+  }
   await page.goto(base + "/presse");
   assert.equal(await page.locator(".poster-download").count(), 2);
   for (const [index, filename, checksum] of [
@@ -237,10 +233,11 @@ try {
           assert.match(await page.locator(".company-logo img").nth(1).getAttribute("src"), /vivement-lundi-black\.svg$/);
         }
         if (path === "/seances" && width === 320 && language === "fr") {
-          await page.locator(".france-map").scrollIntoViewIfNeeded();
           const names = await page.locator(".map-city").allTextContents();
           for (let index = 0; index < names.length; index++) {
-            const rect = await page.locator(".map-point").nth(index).boundingBox();
+            const point = page.locator(".map-point").nth(index);
+            await point.scrollIntoViewIfNeeded();
+            const rect = await point.boundingBox();
             await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
             await page.waitForFunction(name => document.querySelector('.screening-filters select').value === name, names[index]);
           }
@@ -283,7 +280,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed: supplied poster downloads and checksums, empty bookings despite legacy saved data, ten cities including Rennes, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation, modal focus and both-language layouts at 1440/768/390/320px. Email form was not submitted or tested; zero email-service requests.",
+    "Browser checks passed: supplied poster downloads and checksums, five screenings despite legacy saved data, eleven cities including La Roche-sur-Yon, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation, modal focus and both-language layouts at 1440/768/390/320px. Email form was not submitted or tested; zero email-service requests.",
   );
 } finally {
   await browser.close();

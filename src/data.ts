@@ -14,6 +14,7 @@ export const cities = [
   { name: "Marseille", longitude: 5.3698, latitude: 43.2965 },
   { name: "Bordeaux", longitude: -0.5792, latitude: 44.8378 },
   { name: "Nantes", longitude: -1.5536, latitude: 47.2184 },
+  { name: "La Roche-sur-Yon", longitude: -1.427, latitude: 46.6705 },
   { name: "Lille", longitude: 3.0573, latitude: 50.6292 },
   { name: "Strasbourg", longitude: 7.7521, latitude: 48.5734 },
   { name: "Toulouse", longitude: 1.4442, latitude: 43.6047 },
@@ -163,18 +164,67 @@ export const films: Film[] = [
 ];
 export interface Screening {
   id: string;
-  partnerId: string;
   city: string;
   venue: string;
+  address: string;
   date: string;
   time: string;
   accessibility: string;
   booking?: string;
-  x: number;
-  y: number;
 }
 // Add bookings here only after their venue, date and time have been confirmed.
-export const confirmedScreenings: Screening[] = [];
+export const confirmedScreenings: Screening[] = [
+  {
+    id: "concorde-2026-12-21",
+    city: "La Roche-sur-Yon",
+    venue: "Cinéma Le Concorde",
+    address: "2d rue du Maréchal Foch, 85000 La Roche-sur-Yon",
+    date: "2026-12-21",
+    time: "18:30",
+    accessibility: "unknown",
+    booking: "https://www.cinema-concorde.com/evenement/seance-speciale-sommes-nous-seules-dans-lunivers/",
+  },
+  {
+    id: "leciney-2026-12-21",
+    city: "Paris",
+    venue: "LeCinéY",
+    address: "126-128 bd Ney, 75018 Paris",
+    date: "2026-12-21",
+    time: "19:30",
+    accessibility: "unknown",
+    booking: "https://parisleciney.cine.boutique/?tab=media",
+  },
+  {
+    id: "majestic-bastille-2026-12-21",
+    city: "Paris",
+    venue: "Majestic Bastille",
+    address: "2/4 bd Richard-Lenoir, 75011 Paris",
+    date: "2026-12-21",
+    time: "20:00",
+    accessibility: "unknown",
+    booking: "https://www.dulaccinemas.com/cinema/majestic-bastille",
+  },
+  {
+    id: "studio-galande-2026-12-21",
+    city: "Paris",
+    venue: "Studio Galande",
+    address: "42 rue Galande, 75005 Paris",
+    date: "2026-12-21",
+    time: "20:30",
+    accessibility: "unknown",
+    booking: "http://studiogalande.fr/FR/42/les-films-studio-galande-beruchet-a-paris.html",
+  },
+  {
+    id: "club-de-letoile-2027-01-10",
+    city: "Paris",
+    venue: "Club de l’Étoile",
+    address: "14 rue Troyon, 75017 Paris",
+    date: "2027-01-10",
+    time: "20:30",
+    accessibility: "unknown",
+    booking: "https://www.clubdeletoile.fr/programmation/",
+  },
+];
 export interface Application {
   id: string;
   organisation: string;

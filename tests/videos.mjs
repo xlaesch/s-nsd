@@ -33,33 +33,31 @@ try {
     assert.equal(response.status(), 200, `Page failed: ${slug || "home"}`);
     await page.getByRole("button", { name: lang.toUpperCase(), exact: true }).click();
     if (slug) await page.locator(`.film-card[href$="/programme/${slug}"]`).click();
-    else await page.getByRole("button", { name: lang === "fr" ? "Bande-annonce" : "Watch the trailer", exact: true }).click();
-    const video = page.locator(slug ? ".film-video video" : "dialog video");
+    const video = page.locator(slug ? ".film-video video" : ".home-trailer video");
     await page.waitForFunction(() => {
-      const element = document.querySelector(".film-video video");
+      const element = document.querySelector(".film-video video, .home-trailer video");
       if (element?.error) throw new Error(`Video error ${element.error.code}: ${element.error.message}`);
       return element?.readyState >= 1;
     }, null, { timeout: 60000 });
-    assert.ok(new URL(await video.locator("source").getAttribute("src"), base).pathname.endsWith(`/videos/${filename}`));
+    assert.ok(new URL(await video.evaluate(element => element.currentSrc), base).pathname.endsWith(`/videos/${filename}`));
     const metadata = await video.evaluate((element) => ({ width: element.videoWidth, height: element.videoHeight, duration: element.duration }));
     assert.deepEqual([metadata.width, metadata.height], [width, height], `Resolution changed: ${filename}`);
     assert.ok(Math.abs(metadata.duration - duration) < 0.1, `Duration changed: ${filename}`);
     assert.equal(await video.getAttribute("controls"), "");
-    // A real click must start playback with sound, without a second play command.
-    await page.waitForFunction(() => {
-      const element = document.querySelector(".film-video video");
-      return !element.paused && !element.muted && element.currentTime > 0.25;
-    }, null, { timeout: 60000 });
+    await page.waitForFunction((muted) => {
+      const element = document.querySelector(".film-video video, .home-trailer video");
+      return !element.paused && element.muted === muted && element.currentTime > 0.25;
+    }, !slug, { timeout: 60000 });
     await video.evaluate((element) => element.pause());
     for (const fraction of [0.5, 0.95]) {
       await video.evaluate((element, fraction) => { element.currentTime = element.duration * fraction; }, fraction);
       await page.waitForFunction((fraction) => {
-        const element = document.querySelector(".film-video video");
+        const element = document.querySelector(".film-video video, .home-trailer video");
         if (element.error) throw new Error(element.error.message);
         return !element.seeking && element.readyState >= 2 && Math.abs(element.currentTime - element.duration * fraction) < 0.15;
       }, fraction, { timeout: 60000 });
     }
-    console.log(`${filename}: ${metadata.width}×${metadata.height}, one-click playback with sound and middle/end seeking passed`);
+    console.log(`${filename}: ${metadata.width}×${metadata.height}, ${slug ? "one-click playback with sound" : "muted autoplay"} and middle/end seeking passed`);
   }
   for (const mobile of [false, true]) {
     const directContext = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {});
@@ -76,18 +74,19 @@ try {
     assert.equal(await directPage.locator(".video-start").count(), 0);
     await directPage.goto(base + "/");
     for (const lang of ["fr", "en", "fr"]) {
-      await directPage.getByRole("button", { name: lang.toUpperCase(), exact: true }).click();
-      await directPage.getByRole("button", { name: lang === "fr" ? "Bande-annonce" : "Watch the trailer", exact: true }).click();
-      await directPage.waitForFunction(() => {
-        const element = document.querySelector("dialog video");
-        return element && !element.paused && !element.muted && element.currentTime > .25;
-      });
+      if (lang === "en" || await directPage.locator("html").getAttribute("lang") === "en") {
+        await directPage.getByRole("button", { name: lang.toUpperCase(), exact: true }).click();
+      }
       const expected = lang === "fr" ? "programme-trailer-vf.mp4" : "programme-trailer-veng.mp4";
-      assert.ok(new URL(await directPage.locator("dialog video source").getAttribute("src"), base).pathname.endsWith(`/videos/${expected}`));
-      await directPage.keyboard.press("Escape");
-      await directPage.locator("dialog").waitFor({ state: "detached" });
+      await directPage.waitForFunction((filename) => {
+        const element = document.querySelector(".home-trailer video");
+        return element?.currentSrc.includes(filename) && element.muted && !element.paused && element.currentTime > .25;
+      }, expected);
+      await directPage.locator(".home-trailer-expand").click();
+      await directPage.waitForFunction(() => document.fullscreenElement?.matches(".home-trailer video"));
+      await directPage.evaluate(() => document.exitFullscreen());
     }
-    console.log(`${mobile ? "Mobile" : "Desktop"}: direct-page play button and both language-specific homepage trailers start on the first click`);
+    console.log(`${mobile ? "Mobile" : "Desktop"}: direct-page play button, both homepage autoplay versions and fullscreen passed`);
     await directContext.close();
   }
   assert.equal(emailRequests, 0, "No FormSubmit requests may be made");

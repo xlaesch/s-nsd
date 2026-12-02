@@ -1,0 +1,46 @@
+.campaign-feature { position: relative; background: #261334; }
+.home-trailer {
+  position: absolute;
+  right: var(--page-pad);
+  bottom: 112px;
+  width: min(31vw, 540px);
+  margin: 0;
+  background: #100b16;
+  border: 1px solid #ffffff45;
+}
+.home-trailer video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.home-trailer video:fullscreen { height: 100%; aspect-ratio: auto; background: #000; }
+.home-trailer-expand {
+  position: absolute;
+  inset: 0 0 50px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 9px;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+.home-trailer-expand svg { box-sizing: content-box; padding: 7px; background: #100b16c9; }
+.home-trailer-expand:hover svg { background: #100b16; }
+.home-trailer-expand:focus-visible { outline: 2px solid var(--yellow); outline-offset: -3px; }
+.workshop-sheet { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.workshop-sheet h3 { font-size: clamp(24px, 3vw, 32px); }
+.workshop-sheet .text-link { font-size: 13px; }
+.map-hit.map-hit-nearby { height: 4.3%; }
+
+@media (max-width: 1050px) {
+  .campaign-feature .campaign-hero { height: clamp(480px, 72svh, 650px); }
+  .campaign-feature .release-date { top: 104px; }
+  .home-trailer { position: relative; right: auto; bottom: auto; width: auto; margin: 0 var(--page-pad); }
+  .campaign-feature { padding-bottom: var(--page-pad); }
+}
+@media (max-width: 500px) {
+  .campaign-feature .campaign-hero { height: clamp(440px, 67svh, 560px); }
+  .campaign-feature .campaign-title { bottom: 160px; }
+  .campaign-feature .release-date { top: 34%; width: 84px; height: 84px; }
+}
+@media (max-width: 360px) {
+  .campaign-feature .release-date { top: 32%; width: 72px; height: 72px; }
+  .campaign-feature .release-date strong { font-size: 32px; }
+}
