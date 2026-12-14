@@ -20,6 +20,8 @@ export const cities = [
   { name: "Toulouse", longitude: 1.4442, latitude: 43.6047 },
   { name: "Rennes", longitude: -1.6778, latitude: 48.1173 },
   { name: "Montpellier", longitude: 3.8767, latitude: 43.6119 },
+  { name: "Grenoble", longitude: 5.7245, latitude: 45.1885 },
+  { name: "Montélimar", longitude: 4.7505, latitude: 44.5581 },
 ].map((city) => {
   const position = projectFrance(city.longitude, city.latitude);
   return { ...city, x: position.x / 4.6, y: position.y / 4.8 };
@@ -168,11 +170,14 @@ export interface Screening {
   venue: string;
   address: string;
   date: string;
-  time: string;
+  time?: string;
   accessibility: string;
   booking?: string;
+  country?: Bilingual;
+  guest?: string;
+  festival?: { description: Bilingual; url: string };
 }
-// Add bookings here only after their venue, date and time have been confirmed.
+// Add screenings once their venue and date are confirmed.
 export const confirmedScreenings: Screening[] = [
   {
     id: "concorde-2026-12-21",
@@ -192,7 +197,8 @@ export const confirmedScreenings: Screening[] = [
     date: "2026-12-21",
     time: "19:30",
     accessibility: "unknown",
-    booking: "https://parisleciney.cine.boutique/?tab=media",
+    booking: "https://parisleciney.cine.boutique/media/259?showId=1983&title=SOMMES+NOUS+SEULES+DANS+L+UNIVERS",
+    guest: "Leahn Vivier-Chapas",
   },
   {
     id: "majestic-bastille-2026-12-21",
@@ -202,7 +208,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2026-12-21",
     time: "20:00",
     accessibility: "unknown",
-    booking: "https://www.dulaccinemas.com/cinema/majestic-bastille",
+    booking: "https://www.dulaccinemas.com/evenements/sommes-nous-seules-dans-l-univers-une-soiree-de-courts-metrages-d-animation-avec-miyu-distribution",
   },
   {
     id: "studio-galande-2026-12-21",
@@ -213,6 +219,7 @@ export const confirmedScreenings: Screening[] = [
     time: "20:30",
     accessibility: "unknown",
     booking: "http://studiogalande.fr/FR/42/les-films-studio-galande-beruchet-a-paris.html",
+    guest: "Thanys Martin",
   },
   {
     id: "club-de-letoile-2027-01-10",
@@ -222,7 +229,54 @@ export const confirmedScreenings: Screening[] = [
     date: "2027-01-10",
     time: "20:30",
     accessibility: "unknown",
-    booking: "https://www.clubdeletoile.fr/programmation/",
+    booking: "https://clubdeletoile.fr/programmation/sommes-nous-seules-dans-l-univers/",
+  },
+  {
+    id: "diagonal-2027-01-16",
+    city: "Montpellier",
+    venue: "Cinéma Diagonal",
+    address: "5, rue de Verdun BP 51062, 34007 Montpellier Cedex 1",
+    date: "2027-01-16",
+    time: "18:00",
+    accessibility: "unknown",
+    booking: "https://www.cinediagonal.com/horaires/?date=2027-01-03",
+  },
+  {
+    id: "le-club-2026-12-22",
+    city: "Grenoble",
+    venue: "Cinéma Le Club",
+    address: "9 bis rue du Phalanstère, 38000 Grenoble, France",
+    date: "2026-12-22",
+    time: "19:00",
+    accessibility: "unknown",
+    booking: "https://www.cinemaleclub.com",
+  },
+  {
+    id: "kino-bize-2026-12-21",
+    city: "Rīga",
+    country: bi("Lettonie", "Latvia"),
+    venue: "Kino Bize",
+    address: "Elizabetes iela 37, Centra rajons, Rīga, LV-1010",
+    date: "2026-12-21",
+    time: "19:00",
+    accessibility: "unknown",
+    booking: "https://www.kinobize.lv/en",
+  },
+  {
+    id: "les-templiers-2027-02-07",
+    city: "Montélimar",
+    venue: "Cinéma Les Templiers",
+    address: "Place du Temple, 26200 Montélimar",
+    date: "2027-02-07",
+    accessibility: "unknown",
+    booking: "https://cinemalestempliers.montelimar-agglo.fr",
+    festival: {
+      description: bi(
+        "Dans le cadre du festival de science-fiction Les Mycéliades",
+        "Part of the Les Mycéliades science fiction festival",
+      ),
+      url: "https://myceliades.com/",
+    },
   },
 ];
 export interface Application {

@@ -21,7 +21,7 @@ The first genuine submission may trigger FormSubmit’s recipient activation ema
 
 ## Content and assets
 
-- `src/data.ts`: bilingual film metadata, each film’s supplied teaser/trailer, the VF and VENG programme trailers selected by interface language, eleven map cities, and the published `confirmedScreenings` list.
+- `src/data.ts`: bilingual film metadata, each film’s supplied teaser/trailer, the VF and VENG programme trailers selected by interface language, thirteen French map cities, and the published `confirmedScreenings` list.
 - `src/main.tsx`: pages, transparent navigation, geographic screening filters, native video players and the email form. “La Fée des Roberts” translates to “The Boob Fairy”; the English programme title is “Musicals!”. Company copy preserves “Miyu Distribution”.
 - `src/miyu-extension.css`: Miyu-inspired uppercase programme navigation, larger supplied logo, black/white page frame, three-column film catalogue and responsive text menu. The poster artwork, campaign colours, Cooper Black and Scatterplot remain. Film cards and film-page posters use uniform 16:9 framing; stored stills and video files retain their source dimensions.
 - `src/banner-update.css`: V4 banner-inspired lower-left title block, a shared margin for logo/title/body text, and responsive framing that keeps the character’s eyes clear. The favicon is a ringed planet in the campaign palette.
@@ -40,7 +40,7 @@ The homepage uses `programme-trailer-vf.mp4` in French and `programme-trailer-ve
 
 ## Screening data
 
-The screenings page lists four Paris screenings and one in La Roche-sur-Yon. Add future verified bookings to `confirmedScreenings` in `src/data.ts` with their venue, street address, local date and time, and a link to the venue’s screening or ticket information. The map and city filter include La Roche-sur-Yon. The application no longer loads the old `s-nsd-demo-v1` localStorage data, so previously saved sample events cannot reappear. Only the language preference persists; organiser submissions do not automatically publish screenings or save applicant contact details locally.
+The screenings page groups bookings into France and International. Add future confirmed bookings to `confirmedScreenings` in `src/data.ts` with their venue, street address, local date and a venue link. Include the local time once confirmed. International listings specify a translated country and appear in the filters alongside French cities. The map focuses on France. The application no longer loads the old `s-nsd-demo-v1` localStorage data, so previously saved sample events cannot reappear. Only the language preference persists; organiser submissions do not automatically publish screenings or save applicant contact details locally.
 
 ## Verification
 

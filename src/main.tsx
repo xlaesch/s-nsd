@@ -620,6 +620,8 @@ function FilmDetail() {
   );
 }
 
+const nearbyMapCities = new Set(["Nantes", "La Roche-sur-Yon", "Lyon", "Grenoble", "Montélimar"]);
+
 function FranceMap({
   selected,
   onSelect,
@@ -674,8 +676,9 @@ function FranceMap({
                 }
               />
               <text
-                y={city.name === "Lille" || city.name === "La Roche-sur-Yon" ? 22 : city.name === "Montpellier" ? 40 : -15}
-                textAnchor="middle"
+                x={city.name === "Grenoble" ? 12 : city.name === "Montélimar" ? -12 : 0}
+                y={city.name === "Grenoble" || city.name === "Montélimar" ? 4 : city.name === "Lille" || city.name === "La Roche-sur-Yon" ? 22 : city.name === "Montpellier" ? 40 : -15}
+                textAnchor={city.name === "Grenoble" ? "start" : city.name === "Montélimar" ? "end" : "middle"}
                 className="map-city"
               >
                 {city.name}
@@ -710,7 +713,7 @@ function FranceMap({
                   top: `${city.y}%`,
                 }}
                 key={city.name}
-                className={city.name === "Nantes" || city.name === "La Roche-sur-Yon" ? "map-hit map-hit-nearby" : "map-hit"}
+                className={nearbyMapCities.has(city.name) ? "map-hit map-hit-nearby" : "map-hit"}
                 onClick={() => onSelect(city.name)}
                 aria-label={t(
                   bi(
@@ -733,10 +736,20 @@ function Screenings() {
   const [after, setAfter] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const selectionRef = useRef<HTMLDivElement>(null);
+  const cityNames = [...new Set([...cities.map(({ name }) => name), ...screenings.map(({ city }) => city)])]
+    .sort((a, b) => a.localeCompare(b, lang));
   const filtered = screenings
     .filter((s) => (!city || s.city === city) && (!after || s.date >= after))
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    .sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
   const current = filtered.find((s) => s.id === selected);
+  const groups = [
+    { id: "france", title: "France", events: filtered.filter(s => !s.country) },
+    { id: "international", title: t(bi("À l’international", "International")), events: filtered.filter(s => s.country) },
+  ];
+  const timeLabel = (time?: string) => {
+    if (!time) return t(bi("Horaire à confirmer", "Time to be confirmed"));
+    return lang === "fr" ? time.replace(":", "h") : time;
+  };
   const select = (id: string) => {
     setSelected(id);
     setTimeout(
@@ -777,11 +790,7 @@ function Screenings() {
               <option value="">
                 {t(bi("Toutes les villes", "All cities"))}
               </option>
-              {cities.map((city) => city.name)
-                .sort()
-                .map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
+              {cityNames.map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
           <label>
@@ -850,96 +859,111 @@ function Screenings() {
                 </TextLink>
               </div>
             ) : (
-              filtered.map((s) => (
-                <button
-                  className={`screening-row ${selected === s.id ? "selected" : ""}`}
-                  key={s.id}
-                  onClick={() => select(s.id)}
-                  aria-pressed={selected === s.id}
-                >
-                  <span className="screening-date">
-                    <strong>
-                      {dateLabel(s.date, lang, { day: "2-digit" })}
-                    </strong>
-                    {dateLabel(s.date, lang, { month: "short" })}
-                  </span>
-                  <span className="screening-info">
-                    <strong>{s.city}</strong>
-                    <span>{s.venue}</span>
-                    <small>{s.address} · {lang === "fr" ? s.time.replace(":", "h") : s.time}</small>
-                  </span>
-                  <ArrowUpRight size={22} />
-                </button>
-              ))
-            )}
-            {current && (
-              <div
-                ref={selectionRef}
-                className="screening-detail"
-                aria-live="polite"
-              >
-                <div className="section-heading">
-                  <Label>{t(bi("VOTRE SÉANCE", "YOUR SCREENING"))}</Label>
-                  <button
-                    className="icon-button"
-                    onClick={() => setSelected(null)}
-                    aria-label={t(bi("Fermer le détail", "Close details"))}
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-                <h3>{current.venue}</h3>
-                <p>
-                  <MapPin size={16} />
-                  {current.address}
-                </p>
-                <p>
-                  <CalendarDays size={16} />
-                  <time dateTime={`${current.date}T${current.time}`}>
-                    {dateLabel(current.date, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-                    {" · "}{lang === "fr" ? current.time.replace(":", "h") : current.time}
-                  </time>
-                </p>
-                <p>
-                  <Accessibility size={16} />
-                  {t(
-                    current.accessibility === "step-free"
-                      ? bi(
-                          "Accès sans marche",
-                          "Step-free access",
-                        )
-                      : bi(
-                          "Accessibilité à confirmer auprès du lieu",
-                          "Confirm accessibility with the venue",
-                        ),
+              groups.filter(({ events }) => events.length > 0).map(({ id, title, events }) => (
+                <section key={id} className="screening-group" aria-labelledby={`screenings-${id}`}>
+                  <h2 id={`screenings-${id}`}>{title}</h2>
+                  {events.map((s) => (
+                    <button
+                      className={`screening-row ${selected === s.id ? "selected" : ""}`}
+                      key={s.id}
+                      onClick={() => select(s.id)}
+                      aria-pressed={selected === s.id}
+                    >
+                      <span className="screening-date">
+                        <strong>
+                          {dateLabel(s.date, lang, { day: "2-digit" })}
+                        </strong>
+                        {dateLabel(s.date, lang, { month: "short" })}
+                      </span>
+                      <span className="screening-info">
+                        <strong>{s.city}{s.country && `, ${t(s.country)}`}</strong>
+                        <span>{s.venue}</span>
+                        <small>{s.address} · {timeLabel(s.time)}</small>
+                        {s.guest && <small className="screening-guest">{t(bi("En présence de", "With guest"))} {s.guest}</small>}
+                      </span>
+                      <ArrowUpRight size={22} />
+                    </button>
+                  ))}
+                  {current && events.includes(current) && (
+                    <div
+                      ref={selectionRef}
+                      className="screening-detail"
+                      aria-live="polite"
+                    >
+                      <div className="section-heading">
+                        <Label>{t(bi("VOTRE SÉANCE", "YOUR SCREENING"))}</Label>
+                        <button
+                          className="icon-button"
+                          onClick={() => setSelected(null)}
+                          aria-label={t(bi("Fermer le détail", "Close details"))}
+                        >
+                          <X size={20} />
+                        </button>
+                      </div>
+                      <h3>{current.venue}</h3>
+                      <p>
+                        <MapPin size={16} />
+                        {current.address}{current.country && `, ${t(current.country)}`}
+                      </p>
+                      <p>
+                        <CalendarDays size={16} />
+                        <time dateTime={current.time ? `${current.date}T${current.time}` : current.date}>
+                          {dateLabel(current.date, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                          {" · "}{timeLabel(current.time)}
+                        </time>
+                      </p>
+                      {current.guest && <p>{t(bi("En présence de", "With guest"))} {current.guest}</p>}
+                      <p>
+                        <Accessibility size={16} />
+                        {t(
+                          current.accessibility === "step-free"
+                            ? bi(
+                                "Accès sans marche",
+                                "Step-free access",
+                              )
+                            : bi(
+                                "Accessibilité à confirmer auprès du lieu",
+                                "Confirm accessibility with the venue",
+                              ),
+                        )}
+                      </p>
+                      {current.booking && validBooking(current.booking) ? (
+                        <a
+                          href={current.booking}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-link"
+                        >
+                          {t(
+                            bi(
+                              "Infos et billetterie",
+                              "Screening and ticket information",
+                            ),
+                          )}
+                          <ExternalLink size={16} />
+                        </a>
+                      ) : (
+                        <span className="availability">
+                          {t(
+                            bi(
+                              "Billetterie à venir",
+                              "Tickets coming soon",
+                            ),
+                          )}
+                        </span>
+                      )}
+                      {current.festival && (
+                        <p>
+                          <a href={current.festival.url} target="_blank" rel="noreferrer" className="text-link">
+                            {t(current.festival.description)}
+                            <ExternalLink size={16} />
+                          </a>
+                        </p>
+                      )}
+                    </div>
                   )}
-                </p>
-                {current.booking && validBooking(current.booking) ? (
-                  <a
-                    href={current.booking}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link"
-                  >
-                    {t(
-                      bi(
-                        "Infos et billetterie",
-                        "Screening and ticket information",
-                      ),
-                    )}
-                    <ExternalLink size={16} />
-                  </a>
-                ) : (
-                  <span className="availability">
-                    {t(
-                      bi(
-                        "Billetterie à venir",
-                        "Tickets coming soon",
-                      ),
-                    )}
-                  </span>
-                )}
-              </div>
+                </section>
+              ))
             )}
           </div>
         </div>
@@ -1372,6 +1396,10 @@ function Footer() {
       </div>
       <div className="footer-bottom">
         <p>{t(anthology)}</p>
+        <div className="footer-support">
+          <span>{t(bi("Avec le soutien de", "With the support of"))}</span>
+          <img src={assetUrl("/images/brand/bref-cinema-black.png")} alt="Bref Cinéma" width="1080" height="903" />
+        </div>
         <nav aria-label={t(bi("Pied de page", "Footer"))}>
           <Link to="/programme">{t(bi("Programme", "Programme"))}</Link>
           <Link to="/presse">{t(bi("Presse", "Press"))}</Link>

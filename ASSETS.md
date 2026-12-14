@@ -13,6 +13,7 @@ October material comes from the user’s [shared Drive folder](https://drive.goo
 | `public/images/campaign-still.jpg` | “unedited poster image”, copied unchanged |
 | `public/images/brand/miyu-white.png` | `LogoMiyu_Blanc.png` |
 | `public/images/brand/miyu-black.png` | `LogoMiyu_Transparent (1).png`, copied unchanged from the 15 October upload |
+| `public/images/brand/bref-cinema-black.png` | Supplied `Logo-Brefcinema_noir.png`, displayed in the bilingual footer support credit |
 | `public/images/vivement-lundi-black.svg` | `Logo VL noir.eps`, supplied 15 October and converted to transparent SVG with Ghostscript/pdftocairo; original EPS retained in `design-reference/` |
 | `public/videos/programme-trailer-vf.mp4` | `SommesNousSeules_TRAILER_V4_vf.mp4`, [Drive source](https://drive.google.com/file/d/1hKCGsy-SA-AWf305Uf82wauHHoGhXT1P/view), supplied 22 October |
 | `public/videos/programme-trailer-veng.mp4` | `SommesNousSeules_TRAILER_V4_veng.mp4`, [Drive source](https://drive.google.com/file/d/1j33QchIsUUCsl1Jk0-x1y8_w-0n_upzQ/view), supplied 22 October |

@@ -44,3 +44,10 @@
   .campaign-feature .release-date { top: 32%; width: 72px; height: 72px; }
   .campaign-feature .release-date strong { font-size: 32px; }
 }
+
+.screening-group + .screening-group { margin-top: 34px; }
+.screening-group h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 38px); }
+.screening-info .screening-guest { color: var(--magenta); }
+.footer-support { display: flex; align-items: center; gap: 10px; }
+.footer-support span { font-size: 12px; }
+.footer-support img { display: block; width: 42px; height: auto; }
