@@ -21,7 +21,7 @@ The first genuine submission may trigger FormSubmit’s recipient activation ema
 
 ## Content and assets
 
-- `src/data.ts`: bilingual film metadata, each film’s supplied teaser/trailer, the VF and VENG programme trailers selected by interface language, thirteen French map cities, and the published `confirmedScreenings` list.
+- `src/data.ts`: bilingual film metadata, each film’s supplied teaser/trailer, the VF and VENG programme trailers selected by interface language, the French map cities, and the published `confirmedScreenings` list.
 - `src/main.tsx`: pages, transparent navigation, geographic screening filters, native video players and the email form. “La Fée des Roberts” translates to “The Boob Fairy”; the English programme title is “Musicals!”. Company copy preserves “Miyu Distribution”.
 - `src/miyu-extension.css`: Miyu-inspired uppercase programme navigation, larger supplied logo, black/white page frame, three-column film catalogue and responsive text menu. The poster artwork, campaign colours, Cooper Black and Scatterplot remain. Film cards and film-page posters use uniform 16:9 framing; stored stills and video files retain their source dimensions.
 - `src/banner-update.css`: V4 banner-inspired lower-left title block, a shared margin for logo/title/body text, and responsive framing that keeps the character’s eyes clear. The favicon is a ringed planet in the campaign palette.

@@ -113,10 +113,10 @@ try {
     assert.ok(await video.evaluate((element) => element.duration > 0 && element.videoWidth > 0));
   }
   await page.goto(base + "/seances");
-  assert.equal(await page.locator(".screening-row").count(), 9);
+  assert.equal(await page.locator(".screening-row").count(), 11);
   assert.doesNotMatch(await page.locator("main").innerText(), /fictional|fictives|démonstration|demonstration|Cinéma des étoiles/i);
-  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Bordeaux", "Grenoble", "La Roche-sur-Yon", "Lille", "Lyon", "Marseille", "Montélimar", "Montpellier", "Nantes", "Paris", "Rennes", "Rīga", "Strasbourg", "Toulouse"]);
-  assert.equal(await page.locator(".map-hit").count(), 13);
+  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Bordeaux", "Clermont-Ferrand", "Grenoble", "La Roche-sur-Yon", "Lille", "Lyon", "Marseille", "Montélimar", "Montpellier", "Nantes", "Paris", "Rennes", "Rīga", "Strasbourg", "Toulouse"]);
+  assert.equal(await page.locator(".map-hit").count(), 14);
   const projectedCities = await page.locator(".france-map").evaluate((map) => {
     const outline = map.querySelector(".france-shape");
     return [...map.querySelectorAll(".map-point")].map((point) => {
@@ -154,7 +154,7 @@ try {
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   assert.deepEqual(await page.locator(".screening-row .screening-info > span").allTextContents(), [
     "Cinéma Le Concorde", "LeCinéY", "Majestic Bastille", "Studio Galande", "Cinéma Le Club",
-    "Club de l’Étoile", "Cinéma Diagonal", "Cinéma Les Templiers", "Kino Bize",
+    "Club de l’Étoile", "Cinéma Diagonal", "Le Rio", "Cinéma Arvor", "Cinéma Les Templiers", "Kino Bize",
   ]);
   const international = page.getByRole("region", { name: "International", exact: true });
   await international.getByRole("button", { name: /Kino Bize/ }).click();
@@ -178,7 +178,7 @@ try {
   assert.equal(await page.locator(".screening-detail time").getAttribute("datetime"), "2026-12-21T18:30");
   await page.getByLabel("From date").fill("2099-01-01");
   await page.locator(".empty-state").waitFor();
-  assert.equal(await page.locator(".map-hit").count(), 13);
+  assert.equal(await page.locator(".map-hit").count(), 14);
   await page.goto(base + "/organiser");
   for (const [language, filename] of [["fr", "ateliers-fr.docx"], ["en", "workshops-en.docx"]]) {
     await page.getByRole("button", { name: language.toUpperCase(), exact: true }).click();
@@ -292,7 +292,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed: supplied poster downloads and checksums, nine screenings across France and International despite legacy saved data, thirteen French map cities, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation, modal focus and both-language layouts at 1440/768/390/320px. Email form was not submitted or tested; zero email-service requests.",
+    "Browser checks passed: supplied poster downloads and checksums, eleven screenings across France and International despite legacy saved data, fourteen French map cities, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation and both-language layouts at 1440/768/390/320px. Zero email-service requests.",
   );
 } finally {
   await browser.close();

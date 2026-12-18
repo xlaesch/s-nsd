@@ -676,9 +676,9 @@ function FranceMap({
                 }
               />
               <text
-                x={city.name === "Grenoble" ? 12 : city.name === "Montélimar" ? -12 : 0}
-                y={city.name === "Grenoble" || city.name === "Montélimar" ? 4 : city.name === "Lille" || city.name === "La Roche-sur-Yon" ? 22 : city.name === "Montpellier" ? 40 : -15}
-                textAnchor={city.name === "Grenoble" ? "start" : city.name === "Montélimar" ? "end" : "middle"}
+                x={city.name === "Grenoble" ? 12 : city.name === "Montélimar" || city.name === "Clermont-Ferrand" ? -12 : 0}
+                y={city.name === "Grenoble" || city.name === "Montélimar" || city.name === "Clermont-Ferrand" ? 4 : city.name === "Lille" || city.name === "La Roche-sur-Yon" ? 22 : city.name === "Montpellier" ? 40 : -15}
+                textAnchor={city.name === "Grenoble" ? "start" : city.name === "Montélimar" || city.name === "Clermont-Ferrand" ? "end" : "middle"}
                 className="map-city"
               >
                 {city.name}
@@ -880,6 +880,7 @@ function Screenings() {
                         <span>{s.venue}</span>
                         <small>{s.address} · {timeLabel(s.time)}</small>
                         {s.guest && <small className="screening-guest">{t(bi("En présence de", "With guest"))} {s.guest}</small>}
+                        {s.presenter && <small className="screening-guest">{t(s.presenter)}</small>}
                       </span>
                       <ArrowUpRight size={22} />
                     </button>
@@ -913,6 +914,7 @@ function Screenings() {
                         </time>
                       </p>
                       {current.guest && <p>{t(bi("En présence de", "With guest"))} {current.guest}</p>}
+                      {current.presenter && <p>{t(current.presenter)}</p>}
                       <p>
                         <Accessibility size={16} />
                         {t(

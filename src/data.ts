@@ -22,6 +22,7 @@ export const cities = [
   { name: "Montpellier", longitude: 3.8767, latitude: 43.6119 },
   { name: "Grenoble", longitude: 5.7245, latitude: 45.1885 },
   { name: "Montélimar", longitude: 4.7505, latitude: 44.5581 },
+  { name: "Clermont-Ferrand", longitude: 3.087, latitude: 45.7772 },
 ].map((city) => {
   const position = projectFrance(city.longitude, city.latitude);
   return { ...city, x: position.x / 4.6, y: position.y / 4.8 };
@@ -175,6 +176,7 @@ export interface Screening {
   booking?: string;
   country?: Bilingual;
   guest?: string;
+  presenter?: Bilingual;
   festival?: { description: Bilingual; url: string };
 }
 // Add screenings once their venue and date are confirmed.
@@ -209,6 +211,10 @@ export const confirmedScreenings: Screening[] = [
     time: "20:00",
     accessibility: "unknown",
     booking: "https://www.dulaccinemas.com/evenements/sommes-nous-seules-dans-l-univers-une-soiree-de-courts-metrages-d-animation-avec-miyu-distribution",
+    presenter: bi(
+      "Présentée par Luce Grosjean, cofondatrice et directrice générale de Miyu Distribution",
+      "Presented by Luce Grosjean, co-founder and CEO of Miyu Distribution",
+    ),
   },
   {
     id: "studio-galande-2026-12-21",
@@ -218,7 +224,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2026-12-21",
     time: "20:30",
     accessibility: "unknown",
-    booking: "http://studiogalande.fr/FR/42/les-films-studio-galande-beruchet-a-paris.html",
+    booking: "http://studiogalande.fr/FR/fiche-film-cinema/MJSGL1/sommes-nous-seules-dans-l-univers.html",
     guest: "Thanys Martin",
   },
   {
@@ -247,9 +253,9 @@ export const confirmedScreenings: Screening[] = [
     venue: "Cinéma Le Club",
     address: "9 bis rue du Phalanstère, 38000 Grenoble, France",
     date: "2026-12-22",
-    time: "19:00",
+    time: "20:30",
     accessibility: "unknown",
-    booking: "https://www.cinemaleclub.com",
+    booking: "https://www.cinemaleclub.com/horaires-club?date=2026-12-22",
   },
   {
     id: "kino-bize-2026-12-21",
@@ -260,7 +266,27 @@ export const confirmedScreenings: Screening[] = [
     date: "2026-12-21",
     time: "19:00",
     accessibility: "unknown",
-    booking: "https://www.kinobize.lv/en",
+    booking: "https://www.kinobize.lv/en/repertoire/event/short-film-programme-musicals/883",
+  },
+  {
+    id: "le-rio-2027-01-16",
+    city: "Clermont-Ferrand",
+    venue: "Le Rio",
+    address: "178 rue sous les Vignes, 63100 Clermont-Ferrand",
+    date: "2027-01-16",
+    time: "20:00",
+    accessibility: "unknown",
+    booking: "https://www.cinemalerio.com/evenements/",
+  },
+  {
+    id: "arvor-2027-01-27",
+    city: "Rennes",
+    venue: "Cinéma Arvor",
+    address: "11 rue de Châtillon, 35000 Rennes",
+    date: "2027-01-27",
+    time: "19:15",
+    accessibility: "unknown",
+    booking: "https://www.cinema-arvor.fr/seances/",
   },
   {
     id: "les-templiers-2027-02-07",
