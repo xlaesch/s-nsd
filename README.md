@@ -40,7 +40,7 @@ The homepage uses `programme-trailer-vf.mp4` in French and `programme-trailer-ve
 
 ## Screening data
 
-The screenings page groups bookings into France and International. Add future confirmed bookings to `confirmedScreenings` in `src/data.ts` with their venue, street address, local date and a venue link. Include the local time once confirmed. International listings specify a translated country and appear in the filters alongside French cities. The map focuses on France. The application no longer loads the old `s-nsd-demo-v1` localStorage data, so previously saved sample events cannot reappear. Only the language preference persists; organiser submissions do not automatically publish screenings or save applicant contact details locally.
+The screenings page groups bookings into France and International. Add future confirmed bookings to `confirmedScreenings` in `src/data.ts` with their venue, street address, local date and a venue link. Include the local time once confirmed. International listings specify a translated country and appear in the filters alongside French cities. The map shows French cities with published screenings. Past screenings stay listed and turn grey after their local calendar date. The application no longer loads the old `s-nsd-demo-v1` localStorage data, so previously saved sample events cannot reappear. Only the language preference persists; organiser submissions do not automatically publish screenings or save applicant contact details locally.
 
 ## Verification
 

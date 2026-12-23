@@ -172,6 +172,7 @@ export interface Screening {
   address: string;
   date: string;
   time?: string;
+  timeZone?: string;
   accessibility: string;
   booking?: string;
   country?: Bilingual;
@@ -246,6 +247,7 @@ export const confirmedScreenings: Screening[] = [
     time: "18:00",
     accessibility: "unknown",
     booking: "https://www.cinediagonal.com/horaires/?date=2027-01-03",
+    guest: "Luce Grosjean",
   },
   {
     id: "le-club-2026-12-22",
@@ -261,6 +263,7 @@ export const confirmedScreenings: Screening[] = [
     id: "kino-bize-2026-12-21",
     city: "Rīga",
     country: bi("Lettonie", "Latvia"),
+    timeZone: "Europe/Riga",
     venue: "Kino Bize",
     address: "Elizabetes iela 37, Centra rajons, Rīga, LV-1010",
     date: "2026-12-21",
@@ -287,6 +290,7 @@ export const confirmedScreenings: Screening[] = [
     time: "19:15",
     accessibility: "unknown",
     booking: "https://www.cinema-arvor.fr/seances/",
+    guest: "Mathilde Parquet (Signal)",
   },
   {
     id: "les-templiers-2027-02-07",
@@ -294,6 +298,7 @@ export const confirmedScreenings: Screening[] = [
     venue: "Cinéma Les Templiers",
     address: "Place du Temple, 26200 Montélimar",
     date: "2027-02-07",
+    time: "10:30",
     accessibility: "unknown",
     booking: "https://cinemalestempliers.montelimar-agglo.fr",
     festival: {

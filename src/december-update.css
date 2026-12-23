@@ -48,6 +48,12 @@
 .screening-group + .screening-group { margin-top: 34px; }
 .screening-group h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 38px); }
 .screening-info .screening-guest { color: var(--magenta); }
+.screening-row.is-past,
+.screening-detail.is-past { background: #f3f3f3; color: #555; }
+.screening-row.is-past:hover,
+.screening-row.is-past.selected { background: #e6e6e6; }
+.screening-row.is-past .screening-info small { color: inherit; }
+.screening-status { font-weight: 600; }
 .footer-support { display: flex; align-items: center; gap: 10px; }
 .footer-support span { font-size: 12px; }
 .footer-support img { display: block; width: 42px; height: auto; }

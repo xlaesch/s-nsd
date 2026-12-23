@@ -24,6 +24,7 @@ await context.route("https://formsubmit.co/**", async (route) => {
   await route.abort();
 });
 const page = await context.newPage();
+await page.clock.setFixedTime(new Date("2026-12-23T00:51:00Z"));
 const base = process.env.TEST_URL || "http://localhost:5173";
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
@@ -114,9 +115,15 @@ try {
   }
   await page.goto(base + "/seances");
   assert.equal(await page.locator(".screening-row").count(), 11);
+  assert.equal(await page.locator(".screening-row.is-past").count(), 6);
+  assert.deepEqual(await page.locator(".screening-row.is-past .screening-info > span").allTextContents(), [
+    "Cinéma Le Concorde", "LeCinéY", "Majestic Bastille", "Studio Galande", "Cinéma Le Club", "Kino Bize",
+  ]);
   assert.doesNotMatch(await page.locator("main").innerText(), /fictional|fictives|démonstration|demonstration|Cinéma des étoiles/i);
-  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Bordeaux", "Clermont-Ferrand", "Grenoble", "La Roche-sur-Yon", "Lille", "Lyon", "Marseille", "Montélimar", "Montpellier", "Nantes", "Paris", "Rennes", "Rīga", "Strasbourg", "Toulouse"]);
-  assert.equal(await page.locator(".map-hit").count(), 14);
+  assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Clermont-Ferrand", "Grenoble", "La Roche-sur-Yon", "Montélimar", "Montpellier", "Paris", "Rennes", "Rīga"]);
+  const mapCities = ["Clermont-Ferrand", "Grenoble", "La Roche-sur-Yon", "Montélimar", "Montpellier", "Paris", "Rennes"];
+  assert.deepEqual((await page.locator(".map-city").allTextContents()).sort((a, b) => a.localeCompare(b, "fr")), mapCities);
+  assert.equal(await page.locator(".map-hit").count(), 7);
   const projectedCities = await page.locator(".france-map").evaluate((map) => {
     const outline = map.querySelector(".france-shape");
     return [...map.querySelectorAll(".map-point")].map((point) => {
@@ -163,7 +170,9 @@ try {
   assert.equal(await page.locator(".screening-row").count(), 1);
   await page.getByLabel("Your city", { exact: true }).selectOption("");
   await page.getByRole("button", { name: /Cinéma Les Templiers/ }).click();
-  assert.match(await page.locator(".screening-detail").innerText(), /7 February 2027 · Time to be confirmed/);
+  assert.match(await page.locator(".screening-detail").innerText(), /7 February 2027 · 10:30/);
+  assert.match(await page.getByRole("button", { name: /Cinéma Diagonal/ }).innerText(), /Luce Grosjean/);
+  assert.match(await page.getByRole("button", { name: /Cinéma Arvor/ }).innerText(), /Mathilde Parquet \(Signal\)/);
   assert.equal(await page.getByRole("link", { name: /Les Mycéliades/ }).getAttribute("href"), "https://myceliades.com/");
   await page.getByLabel("Your city", { exact: true }).selectOption("Paris");
   assert.equal(await page.locator(".screening-row").count(), 4);
@@ -178,7 +187,7 @@ try {
   assert.equal(await page.locator(".screening-detail time").getAttribute("datetime"), "2026-12-21T18:30");
   await page.getByLabel("From date").fill("2099-01-01");
   await page.locator(".empty-state").waitFor();
-  assert.equal(await page.locator(".map-hit").count(), 14);
+  assert.equal(await page.locator(".map-hit").count(), 7);
   await page.goto(base + "/organiser");
   for (const [language, filename] of [["fr", "ateliers-fr.docx"], ["en", "workshops-en.docx"]]) {
     await page.getByRole("button", { name: language.toUpperCase(), exact: true }).click();
@@ -254,7 +263,10 @@ try {
             await page.waitForFunction(name => document.querySelector('.screening-filters select').value === name, names[index]);
           }
         }
-        if (path === "/") await page.screenshot({ path: `.qa/home-${language}-${width}.png` });
+        if (path === "/") {
+          assert.deepEqual((await page.locator(".home-map .map-city").allTextContents()).sort((a, b) => a.localeCompare(b, "fr")), mapCities);
+          await page.screenshot({ path: `.qa/home-${language}-${width}.png` });
+        }
         assert.equal(
           await page.locator("h1").count(),
           1,
@@ -292,7 +304,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed: supplied poster downloads and checksums, eleven screenings across France and International despite legacy saved data, fourteen French map cities, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation and both-language layouts at 1440/768/390/320px. Zero email-service requests.",
+    "Browser checks passed: supplied poster downloads and checksums, eleven screenings across France and International despite legacy saved data, seven French cities with screenings, past-screening styling, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation and both-language layouts at 1440/768/390/320px. Zero email-service requests.",
   );
 } finally {
   await browser.close();

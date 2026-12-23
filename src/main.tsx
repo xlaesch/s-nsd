@@ -631,8 +631,10 @@ function FranceMap({
   onSelect: (city: string) => void;
   preview?: boolean;
 }) {
-  const { t } = useApp();
+  const { t, screenings } = useApp();
   const [zoom, setZoom] = useState(1);
+  const screeningCities = new Set(screenings.filter(s => !s.country).map(s => s.city));
+  const mapCities = cities.filter(city => screeningCities.has(city.name));
   return (
     <div className={`france-map ${preview ? "preview-map" : ""}`}>
       <svg
@@ -640,8 +642,8 @@ function FranceMap({
         role="img"
         aria-label={t(
           bi(
-            "Carte de France métropolitaine. Choisissez une ville pour retrouver ses prochaines séances.",
-            "Map of metropolitan France. Choose a city to find its upcoming screenings.",
+            "Carte de France métropolitaine. Choisissez une ville pour retrouver ses séances.",
+            "Map of metropolitan France. Choose a city to find its screenings.",
           ),
         )}
       >
@@ -662,7 +664,7 @@ function FranceMap({
         />
         <g transform={`translate(230 240) scale(${zoom}) translate(-230 -240)`}>
           <path className="france-shape" d={FRANCE_OUTLINE} />
-          {cities.map((city) => (
+          {mapCities.map((city) => (
             <g
               key={city.name}
               transform={`translate(${city.x * 4.6} ${city.y * 4.8})`}
@@ -706,7 +708,7 @@ function FranceMap({
             </button>
           </div>
           <div className="map-markers" style={{ transform: `scale(${zoom})` }}>
-            {cities.map((city) => (
+            {mapCities.map((city) => (
               <button
                 style={{
                   left: `${city.x}%`,
@@ -736,8 +738,15 @@ function Screenings() {
   const [after, setAfter] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const selectionRef = useRef<HTMLDivElement>(null);
-  const cityNames = [...new Set([...cities.map(({ name }) => name), ...screenings.map(({ city }) => city)])]
+  const cityNames = [...new Set(screenings.map(({ city }) => city))]
     .sort((a, b) => a.localeCompare(b, lang));
+  const now = new Date();
+  const pastScreenings = new Set(
+    screenings.filter(({ date, timeZone }) =>
+      date < now.toLocaleDateString("sv-SE", { timeZone: timeZone ?? "Europe/Paris" }),
+    ).map(({ id }) => id),
+  );
+  const pastLabel = t(bi("Séance passée", "Past screening"));
   const filtered = screenings
     .filter((s) => (!city || s.city === city) && (!after || s.date >= after))
     .sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
@@ -864,7 +873,7 @@ function Screenings() {
                   <h2 id={`screenings-${id}`}>{title}</h2>
                   {events.map((s) => (
                     <button
-                      className={`screening-row ${selected === s.id ? "selected" : ""}`}
+                      className={`screening-row${selected === s.id ? " selected" : ""}${pastScreenings.has(s.id) ? " is-past" : ""}`}
                       key={s.id}
                       onClick={() => select(s.id)}
                       aria-pressed={selected === s.id}
@@ -881,6 +890,7 @@ function Screenings() {
                         <small>{s.address} · {timeLabel(s.time)}</small>
                         {s.guest && <small className="screening-guest">{t(bi("En présence de", "With guest"))} {s.guest}</small>}
                         {s.presenter && <small className="screening-guest">{t(s.presenter)}</small>}
+                        {pastScreenings.has(s.id) && <small className="screening-status">{pastLabel}</small>}
                       </span>
                       <ArrowUpRight size={22} />
                     </button>
@@ -888,11 +898,11 @@ function Screenings() {
                   {current && events.includes(current) && (
                     <div
                       ref={selectionRef}
-                      className="screening-detail"
+                      className={`screening-detail${pastScreenings.has(current.id) ? " is-past" : ""}`}
                       aria-live="polite"
                     >
                       <div className="section-heading">
-                        <Label>{t(bi("VOTRE SÉANCE", "YOUR SCREENING"))}</Label>
+                        <Label>{pastScreenings.has(current.id) ? pastLabel : t(bi("VOTRE SÉANCE", "YOUR SCREENING"))}</Label>
                         <button
                           className="icon-button"
                           onClick={() => setSelected(null)}
