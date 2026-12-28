@@ -13,7 +13,7 @@
 }
 h1, h2, h3, h4, h5, h6 { font-family: var(--display); font-weight: 400; }
 .page-title > p, .section-heading p, .anthology-line, .film-director,
-.film-production, .programme-meta, .release-date,
+.film-production, .programme-meta,
 .partner-mark > span, .detail-grid dt { font-family: var(--secondary); font-variation-settings: "RAND" 0, "wght" 300; }
 .brand { width: 104px; line-height: 0; letter-spacing: normal; }
 .brand .miyu-logo { display: block; width: 100%; height: auto; object-fit: contain; }
@@ -23,7 +23,6 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--display); font-weight: 400; }
 .campaign-hero { background: #bd2084; }
 .campaign-hero .hero-art img { object-position: 55% 50%; transform: none; mask-image: none; filter: none; }
 .campaign-hero h1 .musicals-title { top: auto; bottom: 0; font-size: 1.03em; }
-.campaign-intro .release-date { font-size: 11px; text-align: center; padding: 14px; background: #29122f40; }
 .campaign-intro .anthology-line { font-size: 18px; line-height: 1.3; }
 .film-video { margin: 0; width: 100%; background: #261334; color: var(--paper); }
 .film-video video { display: block; width: 100%; max-height: 78svh; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
@@ -55,7 +54,6 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--display); font-weight: 400; }
   .company-profile h2 { font-size: 36px; }
   .company-profile p { font-size: 15px; }
   .company-profiles { padding-top: 45px; padding-bottom: 50px; }
-  .campaign-intro .release-date { font-size: 9px; padding: 8px; }
   .campaign-intro .anthology-line { font-size: 14px; }
 }
 
@@ -79,7 +77,6 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--display); font-weight: 400; }
   .campaign-hero h1 > span:nth-child(3) { font-size: 1.3em; }
   .title-mobile-break { display: block; }
   .campaign-hero .campaign-title-en { font-size: 12.8vw; bottom: 213px; }
-  .campaign-intro .release-date { left: 22px; top: 38%; }
   .campaign-intro .anthology-line { bottom: 124px; font-size: 12px; }
 }
 .campaign-hero .campaign-title-en > span:first-child { top: auto; bottom: 0; }

@@ -376,11 +376,6 @@ function Home() {
               )}
             </h1>
             <div className="campaign-intro">
-              <p className="release-date">
-                <span>{t(bi("Prochainement au cinéma", "Coming to cinemas"))}</span>
-                <strong>21</strong>
-                <span>{t(bi("décembre", "December"))}</span>
-              </p>
               <p className="anthology-line">
                 {t(
                   bi(

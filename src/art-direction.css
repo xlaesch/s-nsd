@@ -37,14 +37,6 @@
 .campaign-hero h1 > span:nth-child(2) { right: 0; top: 25%; font-size: .95em; transform: rotate(2deg); }
 .campaign-hero h1 > span:nth-child(3) { bottom: 0; left: 0; font-size: .86em; }
 .campaign-intro { position: absolute; inset: 0; max-width: none; padding: 0; pointer-events: none; }
-.campaign-intro .release-date {
-  position: absolute; left: var(--page-pad); top: 38%; width: 148px; height: 148px;
-  border: 1px solid #fff000b0; border-radius: 50%; transform: rotate(-12deg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  margin: 0; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--yellow);
-  background: #26133440;
-}
-.release-date strong { font: 400 67px/.9 var(--display); margin: 6px 0; }
 .campaign-intro .anthology-line {
   position: absolute; bottom: 33px; left: var(--page-pad); font-size: 14px;
   line-height: 1.5; max-width: 410px; color: var(--paper);
@@ -108,8 +100,6 @@
   .campaign-hero { height: 820px; }
   .campaign-hero h1 { font-size: 14.725vw; bottom: 175px; }
   .campaign-hero h1 > span:nth-child(2) { top: 24%; font-size: 1.1em; }
-  .campaign-intro .release-date { width: 120px; height: 120px; }
-  .release-date strong { font-size: 52px; }
   .hero-actions { gap: 22px; }
   .hero-actions .pill-button.primary { font-size: 15px; gap: 15px; }
   .campaign-intro .anthology-line { font-size: 12px; max-width: 300px; }
@@ -123,8 +113,6 @@
   .campaign-hero h1 { inset: 30px var(--page-pad) 200px; font-size: 14.725vw; }
   .campaign-hero h1 > span:nth-child(2) { top: 22%; font-size: 1.25em; }
   .campaign-hero h1 > span:nth-child(3) { font-size: .85em; }
-  .campaign-intro .release-date { top: 36%; width: 115px; height: 115px; font-size: 11px; }
-  .release-date strong { font-size: 50px; }
   .campaign-intro .anthology-line { bottom: 119px; font-size: 13px; }
   .hero-actions { left: var(--page-pad); right: auto; bottom: 38px; gap: 32px; }
   .hero-actions .pill-button.primary { font-size: 16px; gap: 18px; }
@@ -155,8 +143,6 @@
   .campaign-hero h1 { inset: 28px 20px 204px; font-size: 15.485vw; line-height: .85; }
   .campaign-hero h1 > span:nth-child(2) { top: 20%; font-size: 1.5em; }
   .campaign-hero h1 > span:nth-child(3) { font-size: .86em; }
-  .campaign-intro .release-date { left: 24px; top: 36%; width: 92px; height: 92px; font-size: 10px; }
-  .release-date strong { font-size: 42px; margin: 3px 0; }
   .campaign-intro .anthology-line { bottom: 132px; font-size: 12px; max-width: 310px; }
   .hero-actions { right: var(--page-pad); bottom: 27px; flex-direction: column; align-items: flex-start; gap: 9px; }
   .hero-actions .pill-button.primary { width: 100%; font-size: 16px; }

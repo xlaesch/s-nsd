@@ -179,12 +179,6 @@ textarea:focus-visible {
 .campaign-intro p {
   font-size: 17px;
 }
-.campaign-intro .release-date {
-  color: var(--yellow);
-  font-weight: 700;
-  margin-bottom: 16px;
-  font-size: 19px;
-}
 .hero-actions {
   margin-top: 28px;
   display: flex;
@@ -809,9 +803,6 @@ fieldset {
   .campaign-intro p {
     font-size: 15px;
   }
-  .campaign-intro .release-date {
-    font-size: 16px;
-  }
   .organiser-layout {
     gap: 38px;
   }
@@ -860,10 +851,6 @@ fieldset {
   .campaign-intro {
     max-width: 100%;
     padding: 0;
-  }
-  .campaign-intro .release-date {
-    margin-bottom: 10px;
-    font-size: 17px;
   }
   .campaign-intro p {
     font-size: 16px;
