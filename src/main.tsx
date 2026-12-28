@@ -25,6 +25,7 @@ import {
   Plus,
   Minus,
   Check,
+  ChevronDown,
   Accessibility,
   CalendarDays,
   RotateCcw,
@@ -732,6 +733,8 @@ function Screenings() {
   const [city, setCity] = useState("");
   const [after, setAfter] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  // null: follow the filters, opening the past list only when nothing upcoming matches.
+  const [pastOpen, setPastOpen] = useState<boolean | null>(null);
   const selectionRef = useRef<HTMLDivElement>(null);
   const cityNames = [...new Set(screenings.map(({ city }) => city))]
     .sort((a, b) => a.localeCompare(b, lang));
@@ -746,10 +749,18 @@ function Screenings() {
     .filter((s) => (!city || s.city === city) && (!after || s.date >= after))
     .sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
   const current = filtered.find((s) => s.id === selected);
+  const upcoming = filtered.filter((s) => !pastScreenings.has(s.id));
+  const past = filtered.filter((s) => pastScreenings.has(s.id)).reverse();
+  const pastExpanded = pastOpen ?? upcoming.length === 0;
   const groups = [
-    { id: "france", title: "France", events: filtered.filter(s => !s.country) },
-    { id: "international", title: t(bi("À l’international", "International")), events: filtered.filter(s => s.country) },
+    { id: "france", title: "France", events: upcoming.filter(s => !s.country) },
+    { id: "international", title: t(bi("À l’international", "International")), events: upcoming.filter(s => s.country) },
+    { id: "past", title: t(bi("Séances passées", "Past screenings")), events: past },
   ];
+  const togglePast = () => {
+    if (pastExpanded && current && pastScreenings.has(current.id)) setSelected(null);
+    setPastOpen(!pastExpanded);
+  };
   const timeLabel = (time?: string) => {
     if (!time) return t(bi("Horaire à confirmer", "Time to be confirmed"));
     return lang === "fr" ? time.replace(":", "h") : time;
@@ -770,6 +781,8 @@ function Screenings() {
   };
   useEffect(() => {
     if (selected && !filtered.some((s) => s.id === selected)) setSelected(null);
+    // Keep a list the visitor opened; let a closed one reopen if it holds the only matches.
+    setPastOpen((open) => open || null);
   }, [city, after, screenings]);
   return (
     <>
@@ -811,13 +824,14 @@ function Screenings() {
               setCity("");
               setAfter("");
               setSelected(null);
+              setPastOpen(null);
             }}
           >
             {t(bi("Réinitialiser", "Reset"))}
             <RotateCcw size={16} />
           </button>
           <span className="results-count" aria-live="polite">
-            {filtered.length} {t(bi("séance(s)", "screening(s)"))}
+            {upcoming.length} {t(bi("séance(s) à venir", "upcoming screening(s)"))}
           </span>
         </div>
         <div className="screenings-layout">
@@ -826,7 +840,9 @@ function Screenings() {
               selected={city || current?.city || null}
               onSelect={(name) => {
                 setCity(name);
-                const first = screenings.find((s) => s.city === name && (!after || s.date >= after));
+                const matches = screenings.filter((s) => s.city === name && (!after || s.date >= after));
+                const first = matches.find((s) => !pastScreenings.has(s.id)) ?? matches[0];
+                setPastOpen((open) => open || null);
                 if (first) select(first.id);
                 else setSelected(null);
               }}
@@ -863,10 +879,21 @@ function Screenings() {
                 </TextLink>
               </div>
             ) : (
-              groups.filter(({ events }) => events.length > 0).map(({ id, title, events }) => (
-                <section key={id} className="screening-group" aria-labelledby={`screenings-${id}`}>
-                  <h2 id={`screenings-${id}`}>{title}</h2>
-                  {events.map((s) => (
+              <>
+              {upcoming.length === 0 && (
+                <p className="no-upcoming">{t(bi("Pas de séance à venir pour cette recherche.", "No upcoming screenings match your search."))}</p>
+              )}
+              {groups.filter(({ events }) => events.length > 0).map(({ id, title, events }) => (
+                <section key={id} className={`screening-group${id === "past" ? " past-group" : ""}`} aria-labelledby={`screenings-${id}`}>
+                  <h2 id={`screenings-${id}`}>
+                    {id === "past" ? (
+                      <button className="past-toggle" onClick={togglePast} aria-expanded={pastExpanded}>
+                        {title} ({events.length})
+                        <ChevronDown size={20} aria-hidden="true" />
+                      </button>
+                    ) : title}
+                  </h2>
+                  {(id !== "past" || pastExpanded) && events.map((s) => (
                     <button
                       className={`screening-row${selected === s.id ? " selected" : ""}${pastScreenings.has(s.id) ? " is-past" : ""}`}
                       key={s.id}
@@ -885,7 +912,6 @@ function Screenings() {
                         <small>{s.address} · {timeLabel(s.time)}</small>
                         {s.guest && <small className="screening-guest">{t(bi("En présence de", "With guest"))} {s.guest}</small>}
                         {s.presenter && <small className="screening-guest">{t(s.presenter)}</small>}
-                        {pastScreenings.has(s.id) && <small className="screening-status">{pastLabel}</small>}
                       </span>
                       <ArrowUpRight size={22} />
                     </button>
@@ -970,7 +996,8 @@ function Screenings() {
                     </div>
                   )}
                 </section>
-              ))
+              ))}
+              </>
             )}
           </div>
         </div>

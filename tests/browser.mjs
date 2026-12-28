@@ -114,10 +114,16 @@ try {
     assert.ok(await video.evaluate((element) => element.duration > 0 && element.videoWidth > 0));
   }
   await page.goto(base + "/seances");
+  const pastToggle = page.getByRole("button", { name: /^Past screenings/ });
+  assert.equal(await page.locator(".screening-row").count(), 5);
+  assert.equal(await page.locator(".screening-row.is-past").count(), 0);
+  assert.match(await page.locator(".results-count").innerText(), /^5 upcoming/);
+  assert.equal(await pastToggle.getAttribute("aria-expanded"), "false");
+  assert.match(await pastToggle.innerText(), /\(6\)/);
+  await pastToggle.click();
   assert.equal(await page.locator(".screening-row").count(), 11);
-  assert.equal(await page.locator(".screening-row.is-past").count(), 6);
   assert.deepEqual(await page.locator(".screening-row.is-past .screening-info > span").allTextContents(), [
-    "Cinéma Le Concorde", "LeCinéY", "Majestic Bastille", "Studio Galande", "Cinéma Le Club", "Kino Bize",
+    "Cinéma Le Club", "Studio Galande", "Majestic Bastille", "LeCinéY", "Kino Bize", "Cinéma Le Concorde",
   ]);
   assert.doesNotMatch(await page.locator("main").innerText(), /fictional|fictives|démonstration|demonstration|Cinéma des étoiles/i);
   assert.deepEqual(await page.getByLabel("Your city", { exact: true }).locator("option").allTextContents(), ["All cities", "Clermont-Ferrand", "Grenoble", "La Roche-sur-Yon", "Montélimar", "Montpellier", "Paris", "Rennes", "Rīga"]);
@@ -160,13 +166,17 @@ try {
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   assert.deepEqual(await page.locator(".screening-row .screening-info > span").allTextContents(), [
-    "Cinéma Le Concorde", "LeCinéY", "Majestic Bastille", "Studio Galande", "Cinéma Le Club",
-    "Club de l’Étoile", "Cinéma Diagonal", "Le Rio", "Cinéma Arvor", "Cinéma Les Templiers", "Kino Bize",
+    "Club de l’Étoile", "Cinéma Diagonal", "Le Rio", "Cinéma Arvor", "Cinéma Les Templiers",
+    "Cinéma Le Club", "Studio Galande", "Majestic Bastille", "LeCinéY", "Kino Bize", "Cinéma Le Concorde",
   ]);
-  const international = page.getByRole("region", { name: "International", exact: true });
-  await international.getByRole("button", { name: /Kino Bize/ }).click();
-  assert.match(await international.locator(".screening-detail").innerText(), /Rīga, LV-1010, Latvia[\s\S]*21 December 2026 · 19:00/);
+  const pastList = page.getByRole("region", { name: /^Past screenings/ });
+  await pastList.getByRole("button", { name: /Kino Bize/ }).click();
+  assert.match(await pastList.locator(".screening-detail").innerText(), /Rīga, LV-1010, Latvia[\s\S]*21 December 2026 · 19:00/);
+  await pastToggle.click();
+  assert.equal(await page.locator(".screening-detail").count(), 0);
+  assert.equal(await page.locator(".screening-row").count(), 5);
   await page.getByLabel("Your city", { exact: true }).selectOption("Rīga");
+  assert.equal(await pastToggle.getAttribute("aria-expanded"), "true");
   assert.equal(await page.locator(".screening-row").count(), 1);
   await page.getByLabel("Your city", { exact: true }).selectOption("");
   await page.getByRole("button", { name: /Cinéma Les Templiers/ }).click();
@@ -175,6 +185,8 @@ try {
   assert.match(await page.getByRole("button", { name: /Cinéma Arvor/ }).innerText(), /Mathilde Parquet \(Signal\)/);
   assert.equal(await page.getByRole("link", { name: /Les Mycéliades/ }).getAttribute("href"), "https://myceliades.com/");
   await page.getByLabel("Your city", { exact: true }).selectOption("Paris");
+  assert.equal(await page.locator(".screening-row").count(), 1);
+  await pastToggle.click();
   assert.equal(await page.locator(".screening-row").count(), 4);
   assert.match(await page.getByRole("button", { name: /LeCinéY/ }).innerText(), /Leahn Vivier-Chapas/);
   assert.match(await page.getByRole("button", { name: /Studio Galande/ }).innerText(), /Thanys Martin/);
@@ -304,7 +316,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed: supplied poster downloads and checksums, eleven screenings across France and International despite legacy saved data, seven French cities with screenings, past-screening styling, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation and both-language layouts at 1440/768/390/320px. Zero email-service requests.",
+    "Browser checks passed: supplied poster downloads and checksums, eleven screenings across France and International despite legacy saved data, seven French cities with screenings, collapsed past screenings, bilingual workshop downloads, fullscreen autoplay, map geography/zoom and filters, 16:9 film images, fonts, videos, translations, navigation and both-language layouts at 1440/768/390/320px. Zero email-service requests.",
   );
 } finally {
   await browser.close();
