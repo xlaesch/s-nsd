@@ -21,18 +21,15 @@
 }
 .campaign-hero .campaign-title-en { font-size: clamp(64px, 8.5vw, 150px); text-transform: uppercase; }
 .campaign-intro .anthology-line { left: var(--page-pad); }
-.campaign-intro .release-date { left: var(--page-pad); top: 120px; }
 @media (max-width: 800px) {
   .campaign-hero { height: max(800px, 95svh); }
   .campaign-hero .hero-art img { object-position: 60% 45%; }
   .campaign-hero .campaign-title { bottom: 175px; font-size: 6.8vw; }
   .campaign-hero .campaign-title-en { font-size: 11vw; }
-  .campaign-intro .release-date { top: 36%; }
 }
 @media (max-width: 500px) {
   .campaign-hero { height: max(792px, 100svh); }
   .campaign-hero .hero-art img { object-position: 60% 45%; }
   .campaign-hero .campaign-title { bottom: 180px; font-size: 7.6vw; }
   .campaign-hero .campaign-title-en { font-size: 12.8vw; }
-  .campaign-intro .release-date { top: 38%; }
 }
