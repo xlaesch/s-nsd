@@ -236,7 +236,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2027-01-10",
     time: "20:30",
     accessibility: "unknown",
-    booking: "https://clubdeletoile.fr/programmation/sommes-nous-seules-dans-l-univers/",
+    booking: "https://www.clubdeletoile.fr/programmation/sommes-nous-seules-dans-l-univers/",
   },
   {
     id: "diagonal-2027-01-16",
