@@ -246,7 +246,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2027-01-16",
     time: "18:00",
     accessibility: "unknown",
-    booking: "https://www.cinediagonal.com/horaires/?date=2027-01-03",
+    booking: "https://achat.cinediagonal.com/reserver/F639652/D1800205200/VF/2237300/",
     guest: "Luce Grosjean",
   },
   {
@@ -279,7 +279,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2027-01-16",
     time: "20:00",
     accessibility: "unknown",
-    booking: "https://www.cinemalerio.com/evenements/",
+    booking: "https://www.cinemalerio.com/film/sommes-nous-seules-dans-lunivers/",
   },
   {
     id: "arvor-2027-01-27",
@@ -300,7 +300,7 @@ export const confirmedScreenings: Screening[] = [
     date: "2027-02-07",
     time: "10:30",
     accessibility: "unknown",
-    booking: "https://cinemalestempliers.montelimar-agglo.fr",
+    booking: "https://cinemalestempliers.montelimar-agglo.fr/films/c2762-sommes-nous-seules-dans-lunivers/?date=2027-02-07",
     festival: {
       description: bi(
         "Dans le cadre du festival de science-fiction Les Mycéliades",
