@@ -192,7 +192,7 @@ try {
   assert.match(await page.getByRole("button", { name: /Studio Galande/ }).innerText(), /Thanys Martin/);
   await page.getByRole("button", { name: /Club de l’Étoile/ }).click();
   assert.match(await page.locator(".screening-detail").innerText(), /14 rue Troyon, 75017 Paris[\s\S]*10 January 2027 · 20:30/);
-  assert.equal(await page.locator(".screening-detail a").getAttribute("href"), "https://www.clubdeletoile.fr/programmation/sommes-nous-seules-dans-l-univers/");
+  assert.equal(await page.locator(".screening-detail a").getAttribute("href"), "https://clubdeletoile.fr/programmation/sommes-nous-seules-dans-l-univers/");
   await page.getByRole("button", { name: "View screenings in La Roche-sur-Yon", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".screening-filters select").value === "La Roche-sur-Yon");
   assert.equal(await page.locator(".screening-row").count(), 1);
